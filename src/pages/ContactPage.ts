@@ -31,12 +31,15 @@ export class ContactPage extends BasePage {
   }
 
   async submitAcceptingAlert(): Promise<void> {
+    await this.waitForJQueryHandler(this.page.locator('#contact-us-form'), 'submit');
     const dialogPromise = this.page.waitForEvent('dialog', { timeout: 10_000 });
-    await this.submitButton.click();
+    const clickPromise = this.submitButton.click();
+    clickPromise.catch(() => undefined);
     const dialog = await dialogPromise;
     const dialogType = dialog.type();
     const dialogMessage = dialog.message();
     await dialog.accept();
+    await clickPromise;
     await this.page.waitForLoadState('domcontentloaded');
     expect(dialogType, 'contact form confirmation type').toBe('confirm');
     expect(dialogMessage, 'contact form confirmation prompt').toBe('Press OK to proceed!');
