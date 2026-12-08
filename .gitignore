@@ -1,0 +1,16 @@
+node_modules/
+.features-gen/
+test-results/
+playwright-report/
+allure-results/
+allure-report/
+dist/
+.env
+
+.github/agents/
+.vscode/mcp.json
+
+.playwright-mcp/
+.mcp.json
+specs/
+.github/workflows/copilot-setup-steps.yml
