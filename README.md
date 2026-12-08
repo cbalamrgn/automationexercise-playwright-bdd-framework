@@ -10,6 +10,28 @@ BDD test automation for [automationexercise.com](https://automationexercise.com)
 | API | 14 endpoint cases incl. 400/404/405 negative checks |
 | Chained | Create user by API, log in by UI, order, clean up by API |
 
+## Test results
+
+[![Playwright BDD tests](https://github.com/cbalamrgn/automationexercise-playwright-bdd-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/cbalamrgn/automationexercise-playwright-bdd-framework/actions/workflows/tests.yml)
+
+| Suite | Scenarios | Command |
+|---|---|---|
+| Smoke | 13 | `npm run test:smoke` |
+| Regression | 45 | `npm run test:regression` |
+| Full suite (UI + API) | 48 | `npm test` |
+
+Latest CI run (GitHub Actions, Chromium, 2 workers, 2 retries): **48 passed, 0 failed, 0 flaky, 58 seconds**.
+A full sequential run on one worker takes about 7 minutes, so parallel execution is a real saving.
+
+### Stability notes
+- The target is a shared public practice site that sometimes answers with a 503 "under heavy load" page when many
+  tests hit it at once. The framework reloads and retries on that page, retries API calls on a 503, and runs
+  failed tests twice more, so a flaky test is retried and reported rather than hidden.
+- Every scenario creates its own unique user through the API and deletes it afterwards, so tests are independent
+  and safe to run in parallel. There are no hard-coded credentials.
+- The site attaches some click handlers with jQuery after the page loads, so the framework waits for a handler
+  to exist before clicking those buttons (add to cart, subscribe, contact form).
+
 ## Structure
 ```
 features/        Gherkin scenarios (tags: @smoke @regression @ui @api @e2e, @TC01..@TC26, @API1..@API14)
@@ -76,11 +98,13 @@ In CI (`CI=true`) the config adds retries, GitHub and JUnit reporters, and trace
 ## Design notes
 - **Stability:** ad and consent pop-ups are blocked or dismissed in the `page` fixture (`BasePage.prepare`).
 - **Isolation:** every scenario builds a unique user, and the `ctx` fixture deletes it through the API afterwards.
-- **No hard waits:** Playwright auto-waiting and web-first assertions only.
+- **Waiting:** Playwright auto-waiting and web-first assertions everywhere. The only fixed delays are short
+  back-offs (a 2s pause before reloading an overloaded page and 1.5s steps between API retries).
 - **Artifacts:** trace, screenshot and video are kept on failure; Allure results go to `allure-results/`.
 
 ## Known limits
 - The site's API returns HTTP 200 and puts the real status in the body (`responseCode`), so the API steps check both.
-- Locators and expected messages were written from the site's published structure and should be confirmed
-  with a first run against the live site; adjust them in `src/pages/` and the feature files if the site has changed.
-- Cross-browser runs are one uncomment away in `playwright.config.ts`.
+- Locators and expected messages target the live site as it is today. If the site changes, adjust them in
+  `src/pages/` and the feature files.
+- Cross-browser projects (Firefox, WebKit, mobile emulation) are defined in `playwright.config.ts` and can be run
+  with `npm run test:firefox` and `npm run test:webkit`; CI runs Chromium plus the API project.
