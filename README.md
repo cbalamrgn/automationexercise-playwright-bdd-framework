@@ -12,7 +12,7 @@ BDD test automation for [automationexercise.com](https://automationexercise.com)
 
 ## Test results
 
-[![Playwright BDD tests](https://github.com/cbalamrgn/automationexercise-playwright-bdd-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/cbalamrgn/automationexercise-playwright-bdd-framework/actions/workflows/tests.yml)
+[![Playwright BDD tests](https://github.com/cbalamrgn/automationexercise-playwright-bdd-framework/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/cbalamrgn/automationexercise-playwright-bdd-framework/actions/workflows/tests.yml)
 
 | Suite | Scenarios | Command |
 |---|---|---|
@@ -20,8 +20,10 @@ BDD test automation for [automationexercise.com](https://automationexercise.com)
 | Regression | 45 | `npm run test:regression` |
 | Full suite (UI + API) | 48 | `npm test` |
 
-Latest CI run (GitHub Actions, Chromium, 2 workers, 2 retries): **48 passed, 0 failed, 0 flaky, 58 seconds**.
-A full sequential run on one worker takes about 7 minutes, so parallel execution is a real saving.
+CI (GitHub Actions, Chromium, 2 workers, 2 retries) runs the 13-scenario smoke suite on every push and the full
+48-scenario suite nightly. One full run finished in **58 seconds with 48 passed, 0 failed, 0 flaky**. A sequential
+run on one worker took about 7 minutes locally. When the shared demo site is busy, run time and retries go up,
+because the framework retries and reloads on the site's overload pages.
 
 ### Stability notes
 - The target is a shared public practice site that sometimes answers with a 503 "under heavy load" page when many

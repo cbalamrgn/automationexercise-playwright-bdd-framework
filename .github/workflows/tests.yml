@@ -3,7 +3,11 @@ name: Playwright BDD tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
   pull_request:
+    paths-ignore:
+      - '**.md'
   schedule:
     - cron: '30 20 * * *'   # nightly, 02:00 IST
   workflow_dispatch:
@@ -20,10 +24,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Run smoke and regression suites
+
+      # Pushes and pull requests run the quick smoke suite (13 scenarios).
+      - name: Smoke suite
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: npm run test:smoke
+        env:
+          CI: 'true'
+
+      # The nightly schedule and manual runs execute the full suite (48 scenarios).
+      - name: Full suite
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm test
         env:
           CI: 'true'
+
       - name: Generate Allure report
         if: always()
         run: npm run allure:generate
