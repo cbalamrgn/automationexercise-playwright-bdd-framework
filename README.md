@@ -20,6 +20,8 @@ BDD test automation for [automationexercise.com](https://automationexercise.com)
 | Regression | 45 | `npm run test:regression` |
 | Full suite (UI + API) | 48 | `npm test` |
 
+**Live Allure report (latest full-suite run):** https://cbalamrgn.github.io/automationexercise-playwright-bdd-framework/
+
 CI (GitHub Actions, Chromium, 2 workers, 2 retries) runs the 13-scenario smoke suite on every push and the full
 48-scenario suite nightly. One full run finished in **58 seconds with 48 passed, 0 failed, 0 flaky**. A sequential
 run on one worker took about 7 minutes locally. When the shared demo site is busy, run time and retries go up,
@@ -100,8 +102,8 @@ In CI (`CI=true`) the config adds retries, GitHub and JUnit reporters, and trace
 ## Design notes
 - **Stability:** ad and consent pop-ups are blocked or dismissed in the `page` fixture (`BasePage.prepare`).
 - **Isolation:** every scenario builds a unique user, and the `ctx` fixture deletes it through the API afterwards.
-- **Waiting:** Playwright auto-waiting and web-first assertions everywhere. The only fixed delays are short
-  back-offs (a 2s pause before reloading an overloaded page and 1.5s steps between API retries).
+- **Waiting:** Playwright auto-waiting and web-first assertions throughout. The few fixed delays (1 to 3 seconds)
+  are back-offs used when retrying against the site's overload responses.
 - **Artifacts:** trace, screenshot and video are kept on failure; Allure results go to `allure-results/`.
 
 ## Known limits

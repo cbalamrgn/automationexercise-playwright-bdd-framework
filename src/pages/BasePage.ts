@@ -38,11 +38,15 @@ export class BasePage {
         .getByText(/this website is under heavy load|queue full/i)
         .count();
       if (!heavyLoad) break;
-      await this.page.waitForTimeout(1_500 * (attempt + 1));
+      await this.page.waitForTimeout(1_500 * (attempt + 1)); // back-off while the site is overloaded
     }
     await this.hideAds();
   }
 
+  /**
+   * The practice site answers with a 503 page ("under heavy load (queue full)") when many tests hit it
+   * at once. Returns true after reloading so callers can simply try again.
+   */
   async reloadIfSiteOverloaded(): Promise<boolean> {
     const overloadedHeading = this.page.getByRole('heading', { name: /under heavy load/i });
     if (await overloadedHeading.isVisible()) {
@@ -80,7 +84,7 @@ export class BasePage {
         } catch (error) {
           if (attempt === 2) throw error;
           await this.page.goto('/view_cart', { waitUntil: 'domcontentloaded', timeout: 30_000 });
-          await this.page.waitForTimeout(1_500 * (attempt + 1));
+          await this.page.waitForTimeout(1_500 * (attempt + 1)); // back-off before retrying the click
         }
       }
       return;
@@ -94,7 +98,7 @@ export class BasePage {
       return;
     }
     if (/^Products$/i.test(name) && !/\/products(?:\/)?(?:\?|$)/.test(this.page.url())) {
-      await this.page.goto('https://automationexercise.com/products', {
+      await this.page.goto('/products', {
         waitUntil: 'domcontentloaded',
         timeout: 30_000,
       });
@@ -129,6 +133,11 @@ export class BasePage {
     await target.first().click({ timeout: 20_000 });
   }
 
+  /**
+   * The site binds its click and submit handlers with jQuery after the page loads. A click that arrives
+   * earlier does nothing. This waits until the handler exists. It reads jQuery's internal event store,
+   * so revisit it if the site changes.
+   */
   protected async waitForJQueryHandler(element: Locator, event: 'click' | 'submit'): Promise<void> {
     await expect
       .poll(
@@ -155,6 +164,7 @@ export class BasePage {
     const cartModal = this.page.locator('#cartModal');
     for (let attempt = 0; attempt < 2; attempt++) {
       await expect(cartModal).toBeHidden();
+      // Click through the DOM: the site's overlays can intercept a real mouse click on this button.
       await button.evaluate((element: HTMLElement) => element.click());
       try {
         await expect(cartModal).toBeVisible({ timeout: 20_000 });
@@ -163,7 +173,7 @@ export class BasePage {
         if (attempt === 1) throw new Error('add-to-cart confirmation modal did not appear');
       }
       await this.page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
-      await this.page.waitForTimeout(1_000);
+      await this.waitForJQueryHandler(button, 'click'); // wait for the real condition, not a fixed delay
     }
   }
 
